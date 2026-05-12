@@ -1,25 +1,25 @@
 <<<<<<< HEAD
-# 🍕 Foodie Hub — Django Food Delivery Web Application
+#  Foodie Hub — Django Food Delivery Web Application
 
 A full-stack food delivery web application built with **Python Django** and **SQLite**.
-Perfect as a second-year college project!
+
 
 ---
 
-## 📦 Features
+##  Features
 
-- 🔐 **User Authentication** — Login & Signup system
-- 🏪 **Restaurant Listings** — Browse & search restaurants
-- 🍽️ **Menu Pages** — Category-wise menu with Veg/Non-Veg badges
-- 🛒 **Cart System** — Add, remove, update quantities
-- 📦 **Order Placement** — Delivery address, phone, payment method (COD/UPI)
-- ✅ **Order Confirmation** — With order summary & status
-- 📋 **My Orders** — Order history with status tracking
-- 🔧 **Admin Panel** — Full Django admin at `/admin/`
+-  **User Authentication** — Login & Signup system
+-  **Restaurant Listings** — Browse & search restaurants
+-  **Menu Pages** — Category-wise menu with Veg/Non-Veg badges
+-  **Cart System** — Add, remove, update quantities
+-  **Order Placement** — Delivery address, phone, payment method (COD/UPI)
+-  **Order Confirmation** — With order summary & status
+-  **My Orders** — Order history with status tracking
+-  **Admin Panel** — Full Django admin at `/admin/`
 
 ---
 
-## 🚀 Setup & Run
+##  Setup & Run
 
 ### Step 1 — Prerequisites
 Make sure Python 3.10+ is installed:
@@ -59,17 +59,11 @@ http://127.0.0.1:8000/
 
 ---
 
-## 🔑 Default Accounts
 
-| Role  | Username | Password |
-|-------|----------|----------|
-| Admin | admin    | admin123 |
-
-Admin panel: `http://127.0.0.1:8000/admin/`
 
 ---
 
-## 🗂️ Project Structure
+## Project Structure
 
 ```
 foodiehub/
@@ -123,22 +117,12 @@ foodiehub/
 
 ---
 
-## 👨‍💻 College Project Notes
-
-This project demonstrates:
-- MVC architecture (Django's MVT pattern)
-- ORM-based database operations
-- User authentication & session management
-- CRUD operations (Create, Read, Update, Delete)
-- Template inheritance in Django
-- Form handling with CSRF protection
-- Django Admin interface
-- URL routing & views
 
 ---
 
-Made with ❤️ using Python & Django
+Made using Python & Django
+By-Manisha Jani
 =======
 # foodiehub-django
 A food delivery web application using django
->>>>>>> 755242af5c2fca37b97a358bc8566591c639652b
+
