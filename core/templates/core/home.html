@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Foodie Hub – Order Delicious Food Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #E8450A;
+      --accent:  #FFB830;
+      --dark:    #1A1A2E;
+      --dark2:   #16213E;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--dark); min-height: 100vh; }
+
+    /* ── MESSAGES ── */
+    .messages-container { padding: 16px 24px 0; }
+    .message {
+      padding: 12px 20px; border-radius: 12px; margin-bottom: 8px;
+      font-weight: 500; font-size: 0.92rem; display: flex; align-items: center; gap: 10px;
+    }
+    .message.success { background: #D4EDDA; color: #155724; }
+    .message.error   { background: #F8D7DA; color: #721C24; }
+    .message.info    { background: #D1ECF1; color: #0C5460; }
+
+    /* ── HERO SPLIT LAYOUT ── */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+
+    /* LEFT PANEL */
+    .hero-left {
+      background: linear-gradient(135deg, var(--dark2) 0%, #0F3460 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(232,69,10,0.25) 0%, transparent 70%);
+      top: -100px; left: -100px;
+    }
+    .hero-left::after {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,184,48,0.15) 0%, transparent 70%);
+      bottom: -50px; right: -50px;
+    }
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.2rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      position: relative; z-index: 1;
+    }
+    .brand span { color: var(--accent); }
+    .tagline {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 48px;
+      position: relative; z-index: 1;
+    }
+    .food-emojis {
+      font-size: 4rem;
+      line-height: 1.6;
+      animation: float 3s ease-in-out infinite;
+      position: relative; z-index: 1;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+    .features {
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative; z-index: 1;
+    }
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.95rem;
+    }
+    .feature-icon {
+      width: 36px; height: 36px;
+      background: rgba(232,69,10,0.2);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* RIGHT PANEL */
+    .hero-right {
+      background: #F7F3EF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      background: #E8E2DA;
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 32px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .25s;
+      color: #888;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--dark);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+    }
+
+    /* FORMS */
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .form-subtitle { color: #888; font-size: 0.9rem; margin-bottom: 28px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid #E0D8D0;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--dark);
+      background: #fff;
+      transition: border-color .2s;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      margin-top: 8px;
+    }
+    .submit-btn:hover { background: #C23A08; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,69,10,0.35); }
+    .divider { text-align: center; color: #aaa; font-size: 0.85rem; margin: 16px 0; position: relative; }
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%; width: 40%;
+      height: 1px; background: #E0D8D0;
+    }
+    .divider::before { left: 0; }
+    .divider::after  { right: 0; }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { display: none; }
+      .hero-right { padding: 24px; background: var(--dark); }
+      .auth-card { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="messages-container">
+  {% for message in messages %}
+    <div class="message {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+
+<div class="hero">
+  <!-- LEFT BRANDING PANEL -->
+  <div class="hero-left">
+    <div class="brand">🍕 Foodie<span>Hub</span></div>
+    <p class="tagline">Your hunger, our mission. Order food from the best restaurants near you.</p>
+    <div class="food-emojis">🍕 🍔 🍜 🍣<br>🌮 🍛 🥗 🍩</div>
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <span>Lightning fast delivery in 30 minutes</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🍽️</div>
+        <span>100+ restaurants and 1000+ dishes</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">💯</div>
+        <span>Fresh, quality food guaranteed</span>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">💰</div>
+        <span>Best prices, exclusive deals daily</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT AUTH PANEL -->
+  <div class="hero-right">
+    <div class="auth-card">
+
+      <!-- TABS -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('login', this)">Login</button>
+        <button class="tab-btn"        onclick="showTab('signup', this)">Sign Up</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form" class="auth-form active">
+        <h2 class="form-title">Welcome back! 👋</h2>
+        <p class="form-subtitle">Log in to continue ordering your favorites</p>
+        <form method="post" action="{% url 'login' %}">
+          {% csrf_token %}
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Enter your username" required autocomplete="username"/>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password"/>
+          </div>
+          <button type="submit" class="submit-btn">Login & Order 🚀</button>
+        </form>
+        <div class="divider">New to Foodie Hub?</div>
+        <button class="submit-btn" style="background:#1A1A2E;" onclick="showTab('signup', document.querySelectorAll('.tab-btn')[1])">Create Account</button>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="signup-form" class="auth-form">
+        <h2 class="form-title">Join Foodie Hub! 🎉</h2>
+        <p class="form-subtitle">Create your account and start ordering</p>
+        <form method="post" action="{% url 'signup' %}">
+          {% csrf_token %}
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" name="first_name" placeholder="Ravi" required/>
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" name="last_name" placeholder="Sharma"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="ravisharma123" required autocomplete="username"/>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="ravi@example.com"/>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password1" placeholder="Min. 6 characters" required autocomplete="new-password"/>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" name="password2" placeholder="Repeat password" required autocomplete="new-password"/>
+          </div>
+          <button type="submit" class="submit-btn">Create Account 🎊</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(name, btn) {
+    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(name + '-form').classList.add('active');
+    btn.classList.add('active');
+  }
+  // Show signup tab if there was a signup error
+  {% if 'signup' in request.path %}
+    showTab('signup', document.querySelectorAll('.tab-btn')[1]);
+  {% endif %}
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Foodie Hub{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary:   #E8450A;
+      --primary-dk:#C23A08;
+      --accent:    #FFB830;
+      --dark:      #1A1A2E;
+      --dark2:     #16213E;
+      --card:      #FFFFFF;
+      --text:      #2D2D2D;
+      --muted:     #888;
+      --border:    #E8E8E8;
+      --success:   #2ECC71;
+      --radius:    16px;
+      --shadow:    0 4px 24px rgba(0,0,0,0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: #F7F3EF; color: var(--text); min-height: 100vh; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      background: var(--dark);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+    }
+    .navbar-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .navbar-brand span { color: var(--accent); }
+    .navbar-links { display: flex; align-items: center; gap: 8px; }
+    .nav-btn {
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all .2s;
+      color: #fff;
+    }
+    .nav-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    .nav-btn.ghost { background: transparent; border: 1.5px solid rgba(255,255,255,0.3); }
+    .nav-btn.ghost:hover { background: rgba(255,255,255,0.1); }
+    .nav-btn.primary { background: var(--primary); }
+    .nav-btn.cart-btn {
+      background: var(--accent);
+      color: var(--dark);
+      font-weight: 600;
+      position: relative;
+    }
+    .cart-badge {
+      position: absolute;
+      top: -6px; right: -6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-user { color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-right: 4px; }
+
+    /* ── MESSAGES ── */
+    .messages-container { padding: 0 32px; margin-top: 16px; }
+    .message {
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      font-weight: 500;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .message.success { background: #D4EDDA; color: #155724; border-left: 4px solid var(--success); }
+    .message.error   { background: #F8D7DA; color: #721C24; border-left: 4px solid #E74C3C; }
+    .message.info    { background: #D1ECF1; color: #0C5460; border-left: 4px solid #3498DB; }
+    .message.warning { background: #FFF3CD; color: #856404; border-left: 4px solid var(--accent); }
+
+    /* ── UTILITY ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent  { background: var(--accent); color: var(--dark); }
+    .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+    .btn-sm { padding: 8px 18px; font-size: 0.85rem; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+    .text-center { text-align: center; }
+    .mt-4 { margin-top: 32px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.5);
+      text-align: center;
+      padding: 24px;
+      font-size: 0.85rem;
+      margin-top: 60px;
+    }
+    footer span { color: var(--primary); }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<nav class="navbar">
+  <a href="{% url 'restaurants' %}" class="navbar-brand">🍕 Foodie<span>Hub</span></a>
+  <div class="navbar-links">
+    <span class="nav-user">Hi, {{ user.first_name|default:user.username }}!</span>
+    <a href="{% url 'restaurants' %}" class="nav-btn ghost">🏠 Home</a>
+    <a href="{% url 'my_orders' %}" class="nav-btn ghost">📦 My Orders</a>
+    <a href="{% url 'cart' %}" class="nav-btn cart-btn" style="position:relative;">
+      🛒 Cart
+      {% with count=cart_count %}
+        {% if count %}<span class="cart-badge">{{ count }}</span>{% endif %}
+      {% endwith %}
+    </a>
+    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit" class="nav-btn ghost">Logout</button>
+    </form>
+  </div>
+</nav>
+{% endif %}
+
+<div class="messages-container">
+  {% for message in messages %}
+    <div class="message {{ message.tags }}">
+      {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% elif message.tags == 'info' %}ℹ️{% else %}⚠️{% endif %}
+      {{ message }}
+    </div>
+  {% endfor %}
+</div>
+
+{% block content %}{% endblock %}
+
+<footer>
+  <p>Made with <span>❤️</span> by Foodie Hub &nbsp;|&nbsp; Crave it. Click it. Eat it. &nbsp;|&nbsp; </p>
+</footer>
+
+</body>
+</html>

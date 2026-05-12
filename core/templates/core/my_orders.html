@@ -1,0 +1,183 @@
+{% extends 'core/base.html' %}
+{% block title %}My Orders – Foodie Hub{% endblock %}
+
+{% block extra_css %}
+<style>
+  .orders-header {
+    background: linear-gradient(135deg, #1A1A2E, #0F3460);
+    padding: 48px 32px;
+    color: #fff;
+  }
+  .orders-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+  }
+  .orders-header p { color: rgba(255,255,255,0.65); margin-top: 4px; }
+
+  .orders-list { max-width: 900px; margin: 32px auto; padding: 0 24px; }
+
+  .order-card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: box-shadow .2s;
+  }
+  .order-card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+
+  .order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid #F0EBE5;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .order-id { font-weight: 800; font-size: 1rem; color: #1A1A2E; }
+  .order-date { color: #888; font-size: 0.82rem; }
+  .order-status {
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .status-placed    { background: #FFF3CD; color: #856404; }
+  .status-confirmed { background: #CCE5FF; color: #004085; }
+  .status-preparing { background: #D1ECF1; color: #0C5460; }
+  .status-out       { background: #D4EDDA; color: #155724; }
+  .status-delivered { background: #D4EDDA; color: #155724; }
+  .status-cancelled { background: #F8D7DA; color: #721C24; }
+
+  .order-card-body { padding: 20px 24px; }
+  .restaurant-info {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .rest-emoji-sm { font-size: 1.8rem; }
+  .rest-name { font-weight: 700; color: #1A1A2E; }
+  .rest-address { color: #888; font-size: 0.82rem; }
+
+  .order-items-mini {
+    background: #F7F3EF;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .mini-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    padding: 4px 0;
+    color: #555;
+  }
+  .mini-item:not(:last-child) { border-bottom: 1px dashed #E0D8D0; }
+
+  .order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid #F0EBE5;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .order-total { font-weight: 800; font-size: 1.1rem; color: #1A1A2E; }
+  .order-payment { color: #888; font-size: 0.82rem; }
+  .reorder-btn {
+    padding: 9px 22px;
+    background: #E8450A;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .reorder-btn:hover { background: #C23A08; }
+
+  .empty-orders { text-align: center; padding: 80px 20px; }
+  .empty-orders .emoji { font-size: 5rem; margin-bottom: 16px; }
+  .empty-orders h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: #1A1A2E; margin-bottom: 10px; }
+  .empty-orders p { color: #888; margin-bottom: 28px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="orders-header">
+  <h1>📦 My Orders</h1>
+  <p>Track all your past and current orders</p>
+</div>
+
+<div class="orders-list">
+  {% if orders %}
+    {% for order in orders %}
+      <div class="order-card">
+        <div class="order-card-header">
+          <div>
+            <div class="order-id">Order #{{ order.id }}</div>
+            <div class="order-date">{{ order.created_at|date:"d M Y, g:i A" }}</div>
+          </div>
+          <span class="order-status
+            {% if order.status == 'Placed' %}status-placed
+            {% elif order.status == 'Confirmed' %}status-confirmed
+            {% elif order.status == 'Preparing' %}status-preparing
+            {% elif order.status == 'Out for Delivery' %}status-out
+            {% elif order.status == 'Delivered' %}status-delivered
+            {% else %}status-cancelled{% endif %}">
+            {{ order.get_status_display }}
+          </span>
+        </div>
+
+        <div class="order-card-body">
+          {% if order.restaurant %}
+          <div class="restaurant-info">
+            <div class="rest-emoji-sm">{{ order.restaurant.image_emoji }}</div>
+            <div>
+              <div class="rest-name">{{ order.restaurant.name }}</div>
+              <div class="rest-address">{{ order.restaurant.address|truncatechars:50 }}</div>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="order-items-mini">
+            {% for item in order.items.all %}
+              <div class="mini-item">
+                <span>{{ item.item_name }} × {{ item.quantity }}</span>
+                <span>₹{{ item.get_total }}</span>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="order-footer">
+            <div>
+              <div class="order-total">Total: ₹{{ order.total_amount }}</div>
+              <div class="order-payment">{{ order.payment_method }} · 📍 {{ order.delivery_address|truncatechars:35 }}</div>
+            </div>
+            {% if order.restaurant %}
+              <a href="{% url 'restaurant_detail' order.restaurant.pk %}" class="reorder-btn">
+                🔄 Reorder
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-orders">
+      <div class="emoji">📭</div>
+      <h2>No orders yet!</h2>
+      <p>You haven't placed any orders. Discover amazing food now!</p>
+      <a href="{% url 'restaurants' %}" class="btn btn-primary">🍕 Start Ordering</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

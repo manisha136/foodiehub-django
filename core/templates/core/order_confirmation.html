@@ -1,0 +1,201 @@
+{% extends 'core/base.html' %}
+{% block title %}Order Confirmed – Foodie Hub{% endblock %}
+
+{% block extra_css %}
+<style>
+  .confirm-page {
+    max-width: 700px;
+    margin: 48px auto;
+    padding: 0 24px;
+  }
+  .confirm-card {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+    overflow: hidden;
+  }
+  .confirm-header {
+    background: linear-gradient(135deg, #2ECC71, #27AE60);
+    padding: 48px 40px;
+    text-align: center;
+    color: #fff;
+  }
+  .confirm-icon { font-size: 5rem; margin-bottom: 16px; animation: bounce .6s ease; }
+  @keyframes bounce {
+    0%,100% { transform: scale(1); }
+    50%      { transform: scale(1.2); }
+  }
+  .confirm-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .confirm-header p { color: rgba(255,255,255,0.85); font-size: 1rem; }
+  .order-id {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 6px 20px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+
+  .confirm-body { padding: 36px 40px; }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .info-box {
+    background: #F7F3EF;
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .info-box-label { font-size: 0.75rem; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .info-box-value { font-weight: 600; color: #1A1A2E; font-size: 0.95rem; }
+
+  /* ITEMS TABLE */
+  .items-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1A1A2E;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #F0EBE5;
+  }
+  .order-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #F7F3EF;
+    font-size: 0.9rem;
+  }
+  .order-item-row:last-child { border-bottom: none; }
+  .oi-name { font-weight: 600; color: #1A1A2E; }
+  .oi-qty  { color: #888; font-size: 0.82rem; }
+  .oi-price{ font-weight: 700; color: #1A1A2E; }
+
+  /* TOTAL */
+  .confirm-total {
+    background: #1A1A2E;
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  /* STATUS */
+  .status-bar {
+    background: #F7F3EF;
+    border-radius: 14px;
+    padding: 20px;
+    margin: 24px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .status-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #2ECC71;
+    animation: pulse 1.5s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: .6; transform: scale(1.3); }
+  }
+  .status-text { font-weight: 600; color: #1A1A2E; }
+  .status-sub  { font-size: 0.82rem; color: #888; }
+
+  .actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .actions a { flex: 1; text-align: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-page">
+  <div class="confirm-card">
+    <div class="confirm-header">
+      <div class="confirm-icon">🎉</div>
+      <h1>Order Confirmed!</h1>
+      <p>Your delicious food is on its way</p>
+      <div class="order-id">Order #{{ order.id }}</div>
+    </div>
+
+    <div class="confirm-body">
+      <!-- ORDER INFO GRID -->
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-box-label">📍 Delivery To</div>
+          <div class="info-box-value">{{ order.delivery_address|truncatechars:60 }}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">📱 Phone</div>
+          <div class="info-box-value">{{ order.phone_number }}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">💳 Payment</div>
+          <div class="info-box-value">{{ order.payment_method }}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">🏪 Restaurant</div>
+          <div class="info-box-value">{{ order.restaurant.name }}</div>
+        </div>
+      </div>
+
+      <!-- LIVE STATUS -->
+      <div class="status-bar">
+        <div class="status-dot"></div>
+        <div>
+          <div class="status-text">{{ order.get_status_display }}</div>
+          <div class="status-sub">Estimated delivery: {{ order.restaurant.delivery_time }} minutes</div>
+        </div>
+      </div>
+
+      <!-- ORDER ITEMS -->
+      <div class="items-section-title">🍽️ Your Order</div>
+      {% for item in order.items.all %}
+        <div class="order-item-row">
+          <div>
+            <div class="oi-name">{{ item.item_name }}</div>
+            <div class="oi-qty">Qty: {{ item.quantity }} × ₹{{ item.item_price }}</div>
+          </div>
+          <div class="oi-price">₹{{ item.get_total }}</div>
+        </div>
+      {% endfor %}
+
+      <div class="confirm-total">
+        <span>Total Paid</span>
+        <span>₹{{ order.total_amount }}</span>
+      </div>
+
+      {% if order.special_instructions %}
+        <div style="margin-top:16px;padding:14px;background:#FFF9EC;border-radius:12px;border-left:4px solid #FFB830;">
+          <strong>📝 Special Instructions:</strong> {{ order.special_instructions }}
+        </div>
+      {% endif %}
+
+      <!-- ACTIONS -->
+      <div class="actions">
+        <a href="{% url 'restaurants' %}">
+          <button class="btn btn-primary" style="width:100%;justify-content:center;">🍕 Order More Food</button>
+        </a>
+        <a href="{% url 'my_orders' %}">
+          <button class="btn btn-outline" style="width:100%;justify-content:center;">📦 View My Orders</button>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,276 @@
+{% extends 'core/base.html' %}
+{% block title %}Your Cart – Foodie Hub{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cart-header {
+    background: linear-gradient(135deg, #1A1A2E, #0F3460);
+    padding: 40px 32px;
+    color: #fff;
+  }
+  .cart-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+  }
+  .cart-header p { color: rgba(255,255,255,0.65); margin-top: 4px; }
+
+  .cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 28px;
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 24px;
+    align-items: start;
+  }
+
+  /* CART ITEMS */
+  .cart-items-card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    overflow: hidden;
+  }
+  .cart-items-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #F0EBE5;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #1A1A2E;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cart-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid #F7F3EF;
+    transition: background .2s;
+  }
+  .cart-row:hover { background: #FAFAF8; }
+  .cart-row:last-child { border-bottom: none; }
+  .cart-item-emoji { font-size: 2rem; flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-weight: 700; color: #1A1A2E; margin-bottom: 4px; }
+  .cart-item-rest { color: #888; font-size: 0.82rem; }
+  .cart-item-price-unit { color: #888; font-size: 0.82rem; }
+
+  /* QTY CONTROLS */
+  .qty-controls { display: flex; align-items: center; gap: 10px; }
+  .qty-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid #E8450A;
+    background: transparent;
+    color: #E8450A;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .qty-btn:hover { background: #E8450A; color: #fff; }
+  .qty-num { font-weight: 700; font-size: 1rem; min-width: 24px; text-align: center; }
+  .item-total { font-weight: 700; font-size: 1rem; color: #1A1A2E; min-width: 70px; text-align: right; }
+  .remove-btn {
+    background: none; border: none; cursor: pointer;
+    color: #ccc; font-size: 1.2rem; padding: 4px;
+    transition: color .2s;
+  }
+  .remove-btn:hover { color: #E74C3C; }
+
+  /* ORDER SUMMARY */
+  .summary-card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    padding: 24px;
+    position: sticky;
+    top: 90px;
+  }
+  .summary-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1A1A2E;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #F0EBE5;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 0.92rem;
+    color: #555;
+  }
+  .summary-row.total {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1A1A2E;
+    border-top: 2px solid #F0EBE5;
+    padding-top: 14px;
+    margin-top: 6px;
+  }
+
+  /* ADDRESS FORM */
+  .address-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid #F0EBE5;
+  }
+  .address-title { font-weight: 700; color: #1A1A2E; margin-bottom: 14px; font-size: 0.95rem; }
+  .form-field {
+    margin-bottom: 12px;
+  }
+  .form-field label { display: block; font-size: 0.82rem; font-weight: 600; color: #666; margin-bottom: 5px; }
+  .form-field input,
+  .form-field textarea,
+  .form-field select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 2px solid #E8E2DA;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    color: #1A1A2E;
+    background: #fff;
+    outline: none;
+    resize: none;
+    transition: border-color .2s;
+  }
+  .form-field input:focus,
+  .form-field textarea:focus { border-color: #E8450A; }
+  .place-btn {
+    width: 100%;
+    padding: 15px;
+    background: #E8450A;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all .2s;
+  }
+  .place-btn:hover { background: #C23A08; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,69,10,0.35); }
+  .gst-note { color: #888; font-size: 0.75rem; text-align: center; margin-top: 8px; }
+
+  /* EMPTY CART */
+  .empty-cart { text-align: center; padding: 80px 40px; }
+  .empty-cart .emoji { font-size: 5rem; margin-bottom: 20px; }
+  .empty-cart h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: #1A1A2E; margin-bottom: 10px; }
+  .empty-cart p { color: #888; margin-bottom: 28px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cart-header">
+  <h1>🛒 Your Cart</h1>
+  <p>{{ cart_items|length }} item{{ cart_items|length|pluralize }} in cart</p>
+</div>
+
+{% if cart_items %}
+<div class="cart-layout">
+  <!-- ITEMS LIST -->
+  <div>
+    <div class="cart-items-card">
+      <div class="cart-items-header">
+        <span>Order Items</span>
+        <span style="color:#888;font-size:0.85rem;">{{ cart_items|length }} items</span>
+      </div>
+      {% for item in cart_items %}
+        <div class="cart-row">
+          <div class="cart-item-emoji">{{ item.menu_item.image_emoji }}</div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">{{ item.menu_item.name }}</div>
+            <div class="cart-item-rest">{{ item.menu_item.restaurant.name }}</div>
+            <div class="cart-item-price-unit">₹{{ item.menu_item.price }} each</div>
+          </div>
+          <div class="qty-controls">
+            <form method="post" action="{% url 'update_cart' item.menu_item.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="decrease">
+              <button type="submit" class="qty-btn">−</button>
+            </form>
+            <span class="qty-num">{{ item.quantity }}</span>
+            <form method="post" action="{% url 'update_cart' item.menu_item.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="increase">
+              <button type="submit" class="qty-btn">+</button>
+            </form>
+          </div>
+          <div class="item-total">₹{{ item.get_total }}</div>
+          <form method="post" action="{% url 'remove_from_cart' item.menu_item.id %}">
+            {% csrf_token %}
+            <button type="submit" class="remove-btn" title="Remove item">🗑️</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- BACK TO MENU -->
+    <div style="margin-top:16px;">
+      <a href="{% url 'restaurants' %}" class="btn btn-outline">← Continue Shopping</a>
+    </div>
+  </div>
+
+  <!-- ORDER SUMMARY + FORM -->
+  <div class="summary-card">
+    <div class="summary-title">📋 Order Summary</div>
+    <div class="summary-row"><span>Subtotal</span><span>₹{{ subtotal }}</span></div>
+    <div class="summary-row"><span>GST (5%)</span><span>₹{{ tax }}</span></div>
+    <div class="summary-row"><span>Delivery Fee</span><span>₹{{ delivery }}</span></div>
+    <div class="summary-row total"><span>Total</span><span>₹{{ total }}</span></div>
+
+    <!-- ORDER FORM -->
+    <form method="post" action="{% url 'place_order' %}">
+      {% csrf_token %}
+      <div class="address-section">
+        <div class="address-title">📍 Delivery Details</div>
+        <div class="form-field">
+          <label>Delivery Address *</label>
+          <textarea name="address" rows="3" placeholder="House No., Street, Area, City..." required></textarea>
+        </div>
+        <div class="form-field">
+          <label>Phone Number *</label>
+          <input type="tel" name="phone" placeholder="+91 9876543210" required pattern="[0-9+\- ]{7,15}"/>
+        </div>
+        <div class="form-field">
+          <label>Payment Method</label>
+          <select name="payment_method">
+            <option value="Cash on Delivery">💵 Cash on Delivery</option>
+            <option value="UPI">📱 UPI (Pay at Delivery)</option>
+            <option value="Card on Delivery">💳 Card on Delivery</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Special Instructions (optional)</label>
+          <input type="text" name="special_instructions" placeholder="e.g. No onions, extra spicy..."/>
+        </div>
+      </div>
+
+      <button type="submit" class="place-btn">🎊 Place Order – ₹{{ total }}</button>
+      <p class="gst-note">Includes 5% GST + ₹40 delivery fee</p>
+    </form>
+  </div>
+</div>
+
+{% else %}
+<!-- EMPTY CART -->
+<div class="container">
+  <div class="empty-cart">
+    <div class="emoji">🛒</div>
+    <h2>Your cart is empty!</h2>
+    <p>Looks like you haven't added anything yet. Explore our restaurants!</p>
+    <a href="{% url 'restaurants' %}" class="btn btn-primary">🍕 Browse Restaurants</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
