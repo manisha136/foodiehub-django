@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🍕 Foodie Hub — Django Food Delivery Web Application
 
 A full-stack food delivery web application built with **Python Django** and **SQLite**.
@@ -137,3 +138,7 @@ This project demonstrates:
 ---
 
 Made with ❤️ using Python & Django
+=======
+# foodiehub-django
+A food delivery web application using django
+>>>>>>> 755242af5c2fca37b97a358bc8566591c639652b
