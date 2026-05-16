@@ -12,7 +12,7 @@ A full-stack food delivery web application built with **Python Django** and **SQ
 -  **Restaurant Listings** — Browse & search restaurants
 -  **Menu Pages** — Category-wise menu with Veg/Non-Veg badges
 -  **Cart System** — Add, remove, update quantities
--  **Order Placement** — Delivery address, phone, payment method (COD/UPI)
+-  **Order Placement** — Delivery address, phone, payment method (COD/UPI(on delivery))
 -  **Order Confirmation** — With order summary & status
 -  **My Orders** — Order history with status tracking
 -  **Admin Panel** — Full Django admin at `/admin/`
